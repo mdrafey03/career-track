@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Career Track · mockup</title>
+<style>
+:root{
+  --bg:#f4f2ee;--bg2:#fbfaf7;--fg:#141a2e;--muted:#5b6275;--card:#ffffffcc;--border:rgb(20 26 46/.09);
+  --navy:#1e2a5a;--teal:#0f8a83;--gold:#d99a1e;--grad:linear-gradient(120deg,#1e2a5a 0%,#0f8a83 100%);--gradbar:linear-gradient(90deg,#1e2a5a 0%,#0f8a83 60%,#e9b949 100%);
+  --ok:#2e7d32;--warn:#8a4b00;--bad:#b42318;--work:#3653c9;--learn:#0f8a83;--apply:#b4570f;--prep:#7c4dd6;
+  --r:14px;--shadow:0 1px 2px rgb(20 26 46/.05),0 14px 34px -14px rgb(20 40 90/.2);
+  --head:'Montserrat','Segoe UI Variable Display','Segoe UI',system-ui,sans-serif;
+  --body:'Plus Jakarta Sans','Segoe UI Variable Text','Segoe UI',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--body);color:var(--fg);background:radial-gradient(900px 500px at 85% -10%,#cfe9e4 0,transparent 60%),radial-gradient(700px 500px at -10% 110%,#f4e2b8 0,transparent 60%),var(--bg);min-height:100vh}
+.banner{background:#141a2e;color:#f4f2ee;font-size:12px;text-align:center;padding:6px 10px;letter-spacing:.02em}
+.shell{display:flex;gap:16px;padding:12px;max-width:1360px;margin:0 auto}
+aside{width:232px;flex-shrink:0;position:sticky;top:12px;height:calc(100vh - 48px);background:var(--card);backdrop-filter:blur(18px);border:1px solid #fff;border-radius:24px;box-shadow:var(--shadow);padding:16px;display:flex;flex-direction:column}
+.logo{display:flex;gap:10px;align-items:center}
+.mark{width:40px;height:40px;border-radius:12px;background:var(--grad);display:grid;place-items:center;color:#fff;font:800 17px var(--head)}
+.logo b{font:800 17px var(--head);display:block}.logo small{color:var(--muted);font-size:11px}
+nav{margin-top:22px;display:flex;flex-direction:column;gap:2px;flex:1}
+.grp{font-size:10px;font-weight:700;letter-spacing:.16em;color:#8a90a0;text-transform:uppercase;padding:12px 12px 4px}
+nav button{all:unset;cursor:pointer;display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;font-weight:600;font-size:14px;color:#2b3247}
+nav button:hover{background:rgb(20 26 46/.05)}
+nav button.on{background:var(--grad);color:#fff;box-shadow:0 8px 20px -8px #0f8a83}
+.me{display:flex;gap:10px;align-items:center;background:rgb(15 138 131/.08);border-radius:16px;padding:10px;font-size:12px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700}
+main{flex:1;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 14px}
+h1{font:800 26px var(--head);margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;border:1px solid var(--border);background:var(--bg2);border-radius:999px;padding:6px 12px}
+.btn{all:unset;cursor:pointer;font-weight:700;font-size:13px;padding:9px 14px;border-radius:12px;background:var(--grad);color:#fff;box-shadow:0 8px 18px -10px #1e2a5a}
+.btn.ghost{background:var(--bg2);color:var(--fg);border:1px solid var(--border);box-shadow:none}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1.4fr 1fr}
+.card{background:var(--card);backdrop-filter:blur(18px);border:1px solid #fff;border-radius:20px;box-shadow:var(--shadow);padding:16px}
+.card h3{font:700 15px var(--head);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.k{font:800 30px var(--head)}.kl{font-size:12px;color:var(--muted);font-weight:600}
+.bar{height:8px;border-radius:9px;background:rgb(20 26 46/.07);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--gradbar)}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--border)}.row:first-of-type{border-top:0}
+.tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgb(20 26 46/.06)}
+.score{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font:800 16px var(--head);color:#fff;flex-shrink:0}
+.s5{background:#0f7a63}.s4{background:#0f8a83}.s3{background:#d99a1e}.s2{background:#b4570f}
+.co{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font:800 13px var(--head);color:#fff;flex-shrink:0}
+.muted{color:var(--muted)}.small{font-size:12px}
+.view{display:none}.view.on{display:block}
+.jobs .job{display:flex;gap:14px;align-items:flex-start}
+.job + .job{margin-top:12px}
+.why{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:11px;padding:3px 8px;border-radius:8px;font-weight:600}
+.c-ok{background:#e3f3ea;color:#1d6b3a}.c-gap{background:#fdeeda;color:#8a4b00}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.col{background:rgb(255 255 255/.5);border-radius:18px;padding:10px;border:1px solid var(--border);min-height:340px}
+.col h4{margin:2px 4px 10px;font:700 13px var(--head);display:flex;justify-content:space-between}
+.tile{background:#fff;border-radius:14px;padding:10px;box-shadow:0 1px 2px rgb(0 0 0/.05);margin-bottom:8px;font-size:13px}
+.tile b{display:block}
+.diff{font-size:13px;line-height:1.55}
+.diff .old{background:#fdecea;text-decoration:line-through;color:#8a2b22;padding:2px 4px;border-radius:4px}
+.diff .new{background:#e3f3ea;color:#1d5b33;padding:2px 4px;border-radius:4px}
+.req{display:grid;grid-template-columns:1fr 1fr 70px;gap:8px;font-size:13px;padding:8px 0;border-top:1px solid var(--border)}
+.q{padding:10px 12px;border-radius:12px;background:var(--bg2);border:1px solid var(--border);font-size:13px;margin-bottom:8px}
+.chat .me2,.chat .ai{max-width:85%;padding:10px 12px;border-radius:14px;font-size:13px;margin-bottom:8px;line-height:1.5}
+.chat .ai{background:#eef1fb}.chat .me2{background:#e3f3ee;margin-left:auto}
+.heat{display:grid;grid-template-columns:repeat(14,1fr);gap:4px}.heat i{aspect-ratio:1;border-radius:4px;background:rgb(15 138 131/.12)}
+.chart{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:6px}
+.chart div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;align-items:center;font-size:11px;color:var(--muted)}
+.chart span{width:100%;border-radius:6px 6px 2px 2px}
+.log{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--border);font-size:13px}.log:first-of-type{border-top:0}
+.ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:14px;flex-shrink:0}
+input,select,textarea{font:inherit;font-size:13px;border:1px solid rgb(20 26 46/.16);background:#fff;border-radius:10px;padding:8px 10px;width:100%}
+.sample{font-size:10px;font-weight:800;letter-spacing:.1em;color:#8a4b00;background:#fdeeda;padding:2px 6px;border-radius:6px;margin-left:6px;vertical-align:middle}
+@media (max-width:980px){aside{display:none}.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}.cols{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="banner">MOCKUP for approval · every company, role, score and number here is sample data, not your profile</div>
+<div class="shell">
+<aside>
+  <div class="logo"><div class="mark">CT</div><div><b>Career Track</b><small>Switch to a top company</small></div></div>
+  <nav id="nav">
+    <div class="grp">Daily</div>
+    <button data-v="today" class="on">◎ Today</button>
+    <button data-v="log">✎ Work &amp; learning log</button>
+    <div class="grp">Job switch</div>
+    <button data-v="jobs">⌕ Jobs · Bangalore</button>
+    <button data-v="role">✂ Tailor CV</button>
+    <button data-v="prep">◆ Interview prep</button>
+    <button data-v="apps">▤ Applications</button>
+    <div class="grp">Review</div>
+    <button data-v="report">↗ Weekly report</button>
+  </nav>
+  <div class="me"><div class="av">R</div><div><b>Rafey</b><div class="muted">Engine: Career Ops · last import 08:10</div></div></div>
+</aside>
+
+<main>
+<!-- TODAY -->
+<section class="view on" id="today">
+  <div class="top"><div><h1>Today</h1><div class="sub">Saturday 19 Dec · Week 51</div></div>
+    <div style="display:flex;gap:8px"><span class="pill">● Saved</span><button class="btn">+ Log work or learning</button></div></div>
+  <div class="grid g4">
+    <div class="card"><div class="kl">Learning streak</div><div class="k">12 days</div><div class="bar"><i style="width:80%"></i></div><div class="small muted" style="margin-top:6px">Goal 45 min/day · 36 today</div></div>
+    <div class="card"><div class="kl">Applications this week</div><div class="k">4 / 6</div><div class="bar"><i style="width:66%"></i></div><div class="small muted" style="margin-top:6px">2 more to hit target</div></div>
+    <div class="card"><div class="kl">Active interviews</div><div class="k">2</div><div class="small muted" style="margin-top:14px">Next: Tue 22 Dec, 11:00</div></div>
+    <div class="card"><div class="kl">New matches ≥ 4.0</div><div class="k">7</div><div class="small muted" style="margin-top:14px">From this morning's scan</div></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card"><h3>Top new matches <span class="sample">SAMPLE</span><button class="btn ghost" onclick="go('jobs')">All jobs →</button></h3>
+      <div class="row"><div class="score s5">4.6</div><div class="co" style="background:#2684ff">At</div><div style="flex:1"><b>Senior Analyst, Product</b><div class="small muted">Atlassian · Bengaluru · Hybrid · 2 days ago</div></div><button class="btn ghost" onclick="go('role')">Tailor CV</button></div>
+      <div class="row"><div class="score s4">4.3</div><div class="co" style="background:#0b5cff">Rz</div><div style="flex:1"><b>Business Analyst II</b><div class="small muted">Razorpay · Bengaluru · On-site · today</div></div><button class="btn ghost">Tailor CV</button></div>
+      <div class="row"><div class="score s4">4.1</div><div class="co" style="background:#2874f0">Fk</div><div style="flex:1"><b>Analyst, Strategy &amp; Ops</b><div class="small muted">Flipkart · Bengaluru · On-site · 3 days ago</div></div><button class="btn ghost">Tailor CV</button></div>
+    </div>
+    <div class="card"><h3>Today's log</h3>
+      <div class="log"><div class="ic" style="background:var(--work)">▣</div><div><b>Office · Automated the monthly MIS report</b><div class="small muted">2.5 h · Win: saved the team ~6 h/month → <u>CV bullet</u></div></div></div>
+      <div class="log"><div class="ic" style="background:var(--learn)">✎</div><div><b>Learning · SQL window functions</b><div class="small muted">36 min · course, module 4</div></div></div>
+      <div class="log"><div class="ic" style="background:var(--prep)">◆</div><div><b>Prep · 2 STAR stories for Atlassian</b><div class="small muted">25 min</div></div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Next interview · Atlassian, round 2 (Tue 22 Dec)</h3>
+    <div class="small muted">Prep 60% done · company brief read · 5 of 8 likely questions practised · 1 mock interview (score 3.5/5)</div><div class="bar"><i style="width:60%"></i></div>
+    <div style="margin-top:10px;display:flex;gap:8px"><button class="btn" onclick="go('prep')">Open prep</button><button class="btn ghost">Start mock interview</button></div></div>
+</section>
+
+<!-- JOBS -->
+<section class="view jobs" id="jobs">
+  <div class="top"><div><h1>Jobs · Bangalore</h1><div class="sub">Scored 1–5 against your CV by Career Ops · 143 scanned, 31 worth a look</div></div>
+    <div style="display:flex;gap:8px"><button class="btn ghost">Import scan results</button><button class="btn">+ Paste a job link</button></div></div>
+  <div class="filters"><span class="pill">Score ≥ 4.0</span><span class="pill">Tier: Top product + GCC</span><span class="pill">Posted: 7 days</span><span class="pill">Hybrid / On-site</span><span class="pill">Hide: applied</span></div>
+  <div class="card job"><div class="score s5">4.6</div><div class="co" style="background:#2684ff">At</div><div style="flex:1"><b>Senior Analyst, Product</b> <span class="sample">SAMPLE</span><div class="small muted">Atlassian · Bengaluru · Hybrid · ₹22–30 L (est.) · Greenhouse · 2 days ago</div>
+    <div class="why"><span class="chip c-ok">✓ SQL, dashboards</span><span class="chip c-ok">✓ Stakeholder reporting</span><span class="chip c-ok">✓ 4+ yrs</span><span class="chip c-gap">△ A/B testing (light)</span><span class="chip c-gap">△ Python</span></div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><button class="btn" onclick="go('role')">Tailor CV</button><button class="btn ghost">Save</button></div></div>
+  <div class="card job"><div class="score s4">4.3</div><div class="co" style="background:#0b5cff">Rz</div><div style="flex:1"><b>Business Analyst II</b><div class="small muted">Razorpay · Bengaluru · On-site · Lever · today</div>
+    <div class="why"><span class="chip c-ok">✓ Excel/SQL</span><span class="chip c-ok">✓ Process automation</span><span class="chip c-gap">△ Fintech domain</span></div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><button class="btn">Tailor CV</button><button class="btn ghost">Save</button></div></div>
+  <div class="card job"><div class="score s4">4.1</div><div class="co" style="background:#2874f0">Fk</div><div style="flex:1"><b>Analyst, Strategy &amp; Ops</b><div class="small muted">Flipkart · Bengaluru · On-site · company site · 3 days ago</div>
+    <div class="why"><span class="chip c-ok">✓ Ops reporting</span><span class="chip c-gap">△ E-commerce</span><span class="chip c-gap">△ Tier-1 college preferred</span></div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><button class="btn">Tailor CV</button><button class="btn ghost">Save</button></div></div>
+  <div class="card job"><div class="score s3">3.2</div><div class="co" style="background:#4285f4">G</div><div style="flex:1"><b>Data Analyst, Ads</b><div class="small muted">Google · Bengaluru · Hybrid · careers.google.com · 5 days ago</div>
+    <div class="why"><span class="chip c-ok">✓ SQL</span><span class="chip c-gap">✕ Needs Python + stats, daily</span><span class="chip c-gap">✕ 6+ yrs</span></div><div class="small muted" style="margin-top:6px">Engine says: stretch. Learn Python first (added to your learning plan).</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><button class="btn ghost">Skip</button><button class="btn ghost">Save</button></div></div>
+</section>
+
+<!-- ROLE / CV -->
+<section class="view" id="role">
+  <div class="top"><div><h1>Tailor CV · Atlassian</h1><div class="sub">Senior Analyst, Product · score 4.6 · <span class="sample">SAMPLE</span></div></div>
+    <div style="display:flex;gap:8px"><button class="btn ghost">Cover letter</button><button class="btn">Download PDF</button></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Their requirements vs your evidence</h3>
+      <div class="req muted small" style="border:0"><b>They ask</b><b>You have</b><b>Match</b></div>
+      <div class="req"><span>Advanced SQL, large datasets</span><span>Built MIS on 2M-row tables (daily log, 3 Nov)</span><span style="color:var(--ok);font-weight:700">Strong</span></div>
+      <div class="req"><span>Own product metrics &amp; dashboards</span><span>Weekly ops dashboard for 40 users</span><span style="color:var(--ok);font-weight:700">Strong</span></div>
+      <div class="req"><span>Experimentation / A-B tests</span><span>One pricing test (light)</span><span style="color:var(--warn);font-weight:700">Partial</span></div>
+      <div class="req"><span>Python for analysis</span><span>Learning · 9 h logged</span><span style="color:var(--bad);font-weight:700">Gap</span></div>
+      <div class="req"><span>Influence senior stakeholders</span><span>Monthly review with the GM</span><span style="color:var(--ok);font-weight:700">Strong</span></div>
+    </div>
+    <div class="card"><h3>Tailored bullets</h3>
+      <div class="diff">
+        <p><span class="old">Responsible for preparing monthly reports.</span><br><span class="new">Automated the monthly MIS report in SQL + Excel, cutting 6 hours of manual work a month for a 12-person team.</span></p>
+        <p><span class="old">Worked with managers on data.</span><br><span class="new">Built and own a weekly operations dashboard used by 40 people, reviewed monthly with the GM.</span></p>
+        <p class="small muted">Only facts from your CV and your daily log are used. Nothing invented. Read before you send.</p>
+      </div>
+      <div style="display:flex;gap:8px"><button class="btn ghost">Edit</button><button class="btn ghost">ATS check: 92/100</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- PREP -->
+<section class="view" id="prep">
+  <div class="top"><div><h1>Interview prep · Atlassian</h1><div class="sub">Round 2 · Tue 22 Dec, 11:00 · <span class="sample">SAMPLE</span></div></div><button class="btn">Start mock interview</button></div>
+  <div class="grid g3">
+    <div class="card"><h3>Company brief</h3><div class="small" style="line-height:1.6">
+      <b>What they build:</b> team collaboration tools (Jira, Confluence, Loop).<br><b>Bangalore:</b> one of their largest engineering and analytics hubs.<br><b>Values to echo:</b> "Open company, no BS", "Don't #@!% the customer".<br><b>Process:</b> recruiter → hiring manager → values interview → case/SQL → final.<br><b>Last 30 days:</b> what people are saying about interviews and teams (optional research add-on).</div></div>
+    <div class="card"><h3>Likely questions</h3>
+      <div class="q"><b>SQL</b> · Find weekly active users by plan, week over week.</div>
+      <div class="q"><b>Case</b> · Jira sign-ups dropped 8% last week. Walk me through it.</div>
+      <div class="q"><b>Values</b> · Tell me about a time you disagreed with your manager.</div>
+      <div class="q"><b>Behavioural</b> · Your biggest process improvement. → <u>STAR story #2</u></div></div>
+    <div class="card chat"><h3>Mock interview · last session <span class="tag">3.5 / 5</span></h3>
+      <div class="ai">Sign-ups dropped 8% last week. What do you check first?</div>
+      <div class="me2">First I'd check if it's real: tracking changes, a release, a holiday…</div>
+      <div class="ai">Good start. You jumped to causes before sizing it by segment. Try again: break it down by channel and region first.</div>
+      <div class="small muted">Feedback: structure 4 · depth 3 · communication 4 · numbers 3</div></div>
+  </div>
+</section>
+
+<!-- APPS -->
+<section class="view" id="apps">
+  <div class="top"><div><h1>Applications</h1><div class="sub">14 total · 2 in interview · response rate 36% <span class="sample">SAMPLE</span></div></div><button class="btn">+ Add application</button></div>
+  <div class="cols">
+    <div class="col"><h4>Saved <span class="muted">3</span></h4><div class="tile"><b>Google</b>Data Analyst, Ads<div class="small muted">3.2 · learn Python first</div></div><div class="tile"><b>Swiggy</b>Ops Analyst<div class="small muted">3.9</div></div></div>
+    <div class="col"><h4>Applied <span class="muted">6</span></h4><div class="tile"><b>Razorpay</b>Business Analyst II<div class="small muted">Applied 17 Dec · follow up 24 Dec</div></div><div class="tile"><b>PhonePe</b>Analyst<div class="small muted">Applied 12 Dec · ⚑ follow up today</div></div></div>
+    <div class="col"><h4>Screening <span class="muted">2</span></h4><div class="tile"><b>Flipkart</b>Strategy &amp; Ops<div class="small muted">Recruiter call 18 Dec</div></div></div>
+    <div class="col"><h4>Interview <span class="muted">2</span></h4><div class="tile" style="border:2px solid var(--teal)"><b>Atlassian</b>Senior Analyst<div class="small muted">Round 2 · Tue 22 Dec</div></div><div class="tile"><b>Intuit</b>Business Analyst<div class="small muted">Round 1 done · waiting</div></div></div>
+    <div class="col"><h4>Closed <span class="muted">1</span></h4><div class="tile"><b>Meesho</b>Analyst<div class="small muted">Rejected after R1 · lesson: SQL speed</div></div></div>
+  </div>
+</section>
+
+<!-- LOG -->
+<section class="view" id="log">
+  <div class="top"><div><h1>Work &amp; learning log</h1><div class="sub">Like Fit Track's workouts: log the day, keep the streak, turn wins into CV bullets</div></div></div>
+  <div class="grid g2">
+    <div class="card"><h3>Log an entry</h3>
+      <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
+        <select><option>Office work</option><option>Learning</option><option>Interview prep</option><option>Networking</option></select>
+        <input value="2.5 h">
+        <input style="grid-column:span 2" value="Automated the monthly MIS report">
+        <textarea style="grid-column:span 2" rows="2">Win: saves ~6 h a month for the team. Skills: SQL, Excel, Power Query</textarea>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px"><button class="btn">Save</button><label class="pill"><input type="checkbox" checked style="width:auto"> Mark as CV-worthy win</label></div></div>
+    <div class="card"><h3>This week (hours)</h3>
+      <div class="chart">
+        <div><span style="height:60px;background:var(--work)"></span><span style="height:22px;background:var(--learn)"></span>Mon</div>
+        <div><span style="height:70px;background:var(--work)"></span><span style="height:30px;background:var(--learn)"></span>Tue</div>
+        <div><span style="height:55px;background:var(--work)"></span><span style="height:12px;background:var(--learn)"></span>Wed</div>
+        <div><span style="height:66px;background:var(--work)"></span><span style="height:28px;background:var(--learn)"></span>Thu</div>
+        <div><span style="height:48px;background:var(--work)"></span><span style="height:36px;background:var(--learn)"></span>Fri</div>
+        <div><span style="height:10px;background:var(--work)"></span><span style="height:52px;background:var(--learn)"></span>Sat</div>
+        <div><span style="height:2px;background:var(--work)"></span><span style="height:4px;background:var(--learn)"></span>Sun</div>
+      </div>
+      <div class="small muted" style="margin-top:8px"><span class="dot" style="background:var(--work)"></span> Office &nbsp; <span class="dot" style="background:var(--learn)"></span> Learning · 5.4 h learning this week</div>
+      <h3 style="margin-top:16px">Learning streak · last 14 days</h3>
+      <div class="heat" id="heat"></div></div>
+  </div>
+</section>
+
+<!-- REPORT -->
+<section class="view" id="report">
+  <div class="top"><div><h1>Weekly report · Week 51</h1><div class="sub">14–20 Dec · <span class="sample">SAMPLE</span></div></div><button class="btn">Share / print</button></div>
+  <div class="grid g4">
+    <div class="card"><div class="kl">Applications sent</div><div class="k">4</div></div>
+    <div class="card"><div class="kl">Interviews</div><div class="k">2</div></div>
+    <div class="card"><div class="kl">Learning</div><div class="k">5.4 h</div></div>
+    <div class="card"><div class="kl">CV-worthy wins</div><div class="k">3</div></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Next week's focus</h3><div class="small" style="line-height:1.8">1. Atlassian round 2: two more mock interviews on product cases.<br>2. Python: finish pandas basics (closes the gap on 9 of your 31 matches).<br>3. Follow up with PhonePe and Razorpay.</div></div>
+</section>
+</main>
+</div>
+<script>
+function go(v){document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id===v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+const h=document.getElementById('heat');[3,2,3,1,0,2,3,3,2,3,3,2,3,2].forEach(x=>{const i=document.createElement('i');i.style.background=`rgb(15 138 131/${[.1,.35,.6,.9][x]})`;h.appendChild(i)});
+</script>
+</body>
+</html>

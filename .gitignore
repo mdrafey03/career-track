@@ -1,0 +1,13 @@
+node_modules
+dist
+*.local
+*.log
+.DS_Store
+.vscode/*
+.idea
+.claude/
+
+# Private: never commit. Resume, CVs and the job-search engine's personal data.
+private/
+engine/
+career-ops-export*.json
