@@ -1,7 +1,8 @@
-import { CheckCircle2, ExternalLink, Plus, Shuffle } from 'lucide-react'
+import { CheckCircle2, ExternalLink, Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { toast } from 'sonner'
-import { Button, Card, CardTitle, cx, Empty, Field, Input, Modal, PageHeader, Rating, Select, Textarea } from '@/components/ui'
+import { Button, Card, CardTitle, Empty, Field, Input, Modal, PageHeader, Rating, Select, Textarea } from '@/components/ui'
 import { researchLinks } from '@/data/companies'
 import { CATEGORIES, QUESTIONS } from '@/data/questions'
 import { dayKey, fmtDay, uid } from '@/lib/core'
@@ -11,16 +12,17 @@ import { useHub } from '@/store/hub'
 type Tab = 'questions' | 'stories' | 'mocks' | 'company'
 
 export function Interview() {
+  const [params] = useSearchParams()
   const [tab, setTab] = useState<Tab>('questions')
   const tabs: [Tab, string][] = [
-    ['questions', 'Question bank'],
-    ['stories', 'STAR stories'],
+    ['questions', 'Questions'],
+    ['stories', 'My stories'],
     ['mocks', 'Mock interviews'],
     ['company', 'Company prep'],
   ]
   return (
     <>
-      <PageHeader title="Interview prep" sub="Practise the questions QA Lead and SDET interviews ask, build your stories, and log mock interviews." />
+      <PageHeader title="Interview practice" sub="One question at a time. Answer aloud, check the key points, move on." />
       <div className="mb-4 flex flex-wrap gap-2" role="tablist">
         {tabs.map(([id, label]) => (
           <Button key={id} role="tab" aria-selected={tab === id} variant={tab === id ? 'primary' : 'outline'} onClick={() => setTab(id)}>
@@ -28,7 +30,7 @@ export function Interview() {
           </Button>
         ))}
       </div>
-      {tab === 'questions' && <QuestionBank />}
+      {tab === 'questions' && <QuestionBank initial={params.get('topic') ?? undefined} />}
       {tab === 'stories' && <Stories />}
       {tab === 'mocks' && <Mocks />}
       {tab === 'company' && <CompanyPrep />}
@@ -36,89 +38,64 @@ export function Interview() {
   )
 }
 
-function QuestionBank() {
+/** One question at a time: answer aloud, check the key points, move on. */
+function QuestionBank({ initial }: { initial?: string }) {
   const progress = useHub((s) => s.doc.questions)
   const update = useHub((s) => s.update)
-  const [cat, setCat] = useState<string>('SQL')
-  const [reveal, setReveal] = useState<Record<string, boolean>>({})
-  const [drill, setDrill] = useState<string | null>(null)
+  const [cat, setCat] = useState<string>(CATEGORIES.find((c) => c === initial) ?? 'SQL')
+  const [index, setIndex] = useState(0)
+  const [reveal, setReveal] = useState(false)
   const list = QUESTIONS.filter((q) => q.category === cat)
-  const confidentIn = (c: string) => QUESTIONS.filter((q) => q.category === c && progress[q.id]?.confident).length
+  const q = list[index]
+  const known = (c: string) => QUESTIONS.filter((x) => x.category === c && progress[x.id]?.confident).length
 
-  const mark = (id: string, confident: boolean) =>
+  const go = (i: number) => {
+    setIndex((i + list.length) % list.length)
+    setReveal(false)
+  }
+  const mark = (confident: boolean) => {
     update((d) => {
-      const p = (d.questions[id] ??= { practiced: 0, confident: false, myAnswer: '' })
+      const p = (d.questions[q.id] ??= { practiced: 0, confident: false, myAnswer: '' })
       p.practiced++
       p.confident = confident
     })
-
-  const randomDrill = () => {
-    const pool = QUESTIONS.filter((q) => !progress[q.id]?.confident)
-    const pick = (pool.length ? pool : QUESTIONS)[Math.floor(Math.random() * (pool.length || QUESTIONS.length))]
-    setCat(pick.category)
-    setDrill(pick.id)
+    go(index + 1)
   }
-  const drillQ = QUESTIONS.find((q) => q.id === drill)
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[230px_1fr]">
-      <Card className="h-fit p-2 md:p-2">
-        {CATEGORIES.map((c) => {
-          const total = QUESTIONS.filter((q) => q.category === c).length
-          return (
-            <button key={c} type="button" onClick={() => setCat(c)} className={cx('flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm font-semibold', cat === c ? 'bg-brand-gradient text-white' : 'hover:bg-accent')}>
-              {c}
-              <span className={cx('text-xs', cat === c ? 'text-white/85' : 'text-muted-foreground')}>
-                {confidentIn(c)}/{total}
-              </span>
-            </button>
-          )
-        })}
-        <Button variant="outline" className="mt-2 w-full" onClick={randomDrill}>
-          <Shuffle /> Random drill
-        </Button>
-      </Card>
-      <div className="grid content-start gap-3">
-        <p className="text-sm text-muted-foreground">Answer out loud first (time yourself: 2 minutes), then reveal what a strong answer covers. Mark it when you can answer it well.</p>
-        {list.map((q) => {
-          const p = progress[q.id]
-          return (
-            <Card key={q.id} className={cx(p?.confident && 'border-success/40')}>
-              <div className="flex items-start gap-3">
-                {p?.confident ? <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" /> : <span className="mt-0.5 size-5 shrink-0 rounded-full border-2 border-border" />}
-                <div className="min-w-0 flex-1">
-                  <div className="font-semibold">{q.q}</div>
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    {q.level === 'senior' ? 'Senior' : 'Core'} · practised {p?.practiced ?? 0}×
-                  </div>
-                  {reveal[q.id] && <div className="mt-2 rounded-xl bg-accent p-3 text-sm">{q.hint}</div>}
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Button size="sm" variant="outline" onClick={() => setReveal((r) => ({ ...r, [q.id]: !r[q.id] }))}>
-                      {reveal[q.id] ? 'Hide' : 'Reveal'} key points
-                    </Button>
-                    <Button size="sm" variant="ghost" onClick={() => mark(q.id, false)}>Need more practice</Button>
-                    <Button size="sm" onClick={() => mark(q.id, true)}>I can answer this</Button>
-                  </div>
-                </div>
-              </div>
-            </Card>
-          )
-        })}
-      </div>
-      {drillQ && (
-        <Modal open onClose={() => setDrill(null)} title={`Drill · ${drillQ.category}`}>
-          <p className="text-lg font-semibold">{drillQ.q}</p>
-          <p className="mt-2 text-sm text-muted-foreground">Answer out loud now. Two minutes.</p>
-          <details className="mt-4 rounded-xl bg-accent p-3 text-sm">
-            <summary className="cursor-pointer font-semibold">Key points</summary>
-            <p className="mt-2">{drillQ.hint}</p>
-          </details>
-          <div className="mt-4 flex flex-wrap justify-end gap-2">
-            <Button variant="outline" onClick={() => { mark(drillQ.id, false); randomDrill() }}>Practise more · next</Button>
-            <Button onClick={() => { mark(drillQ.id, true); randomDrill() }}>Got it · next</Button>
+    <div className="mx-auto max-w-2xl">
+      <Field label="Topic">
+        <Select value={cat} onChange={(e) => { setCat(e.target.value); setIndex(0); setReveal(false) }}>
+          {CATEGORIES.map((c) => (
+            <option key={c} value={c}>
+              {c} ({known(c)} of {QUESTIONS.filter((x) => x.category === c).length} known)
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Card className="mt-3">
+        <div className="flex items-center justify-between text-xs font-semibold text-muted-foreground">
+          <span>Question {index + 1} of {list.length}</span>
+          {progress[q.id]?.confident && <span className="inline-flex items-center gap-1 text-success"><CheckCircle2 className="size-4" /> Known</span>}
+        </div>
+        <p className="mt-3 text-lg font-bold">{q.q}</p>
+        <p className="mt-1 text-sm text-muted-foreground">Answer aloud first, then check.</p>
+        {reveal ? (
+          <div className="mt-4 rounded-xl bg-accent p-3 text-sm">{q.hint}</div>
+        ) : (
+          <Button className="mt-4 w-full" onClick={() => setReveal(true)}>Show key points</Button>
+        )}
+        {reveal && (
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Button variant="outline" onClick={() => mark(false)}>Practise again</Button>
+            <Button onClick={() => mark(true)}>I know this</Button>
           </div>
-        </Modal>
-      )}
+        )}
+        <div className="mt-3 flex justify-between">
+          <Button size="sm" variant="ghost" onClick={() => go(index - 1)}>← Back</Button>
+          <Button size="sm" variant="ghost" onClick={() => go(index + 1)}>Skip →</Button>
+        </div>
+      </Card>
     </div>
   )
 }
@@ -224,7 +201,7 @@ function Mocks() {
         </p>
       </Card>
       {sorted.length === 0 ? (
-        <Empty title="No mock interviews yet">Aim for one a week from week 5.</Empty>
+        <Empty title="No mock interviews yet">Your plan has three in week 9. Log each one here.</Empty>
       ) : (
         <div className="grid gap-3">
           {sorted.map((x) => (

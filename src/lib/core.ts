@@ -1,5 +1,5 @@
 import { seedCompanies } from '@/data/companies'
-import { ALL_TOPICS, ROADMAP } from '@/data/roadmap'
+import { ALL_SESSIONS, PLAN_START, PLAN_VERSION, type PlannedSession, ROADMAP, SESSION_MINUTES } from '@/data/roadmap'
 import type { Application, Company, DayKey, HubDoc, Priority, Profile, Stage } from './types'
 
 // ---------- dates ----------
@@ -49,9 +49,9 @@ export function defaultProfile(today = dayKey()): Profile {
     noticeDays: 60,
     targetRoles: ['QA Lead', 'Senior SDET', 'Test Data Management Lead'],
     weights: { wlb: 3, pay: 2, stability: 3, hybrid: 2, growth: 2, brand: 1 },
-    dailyLearnMinutes: 60,
+    dailyLearnMinutes: SESSION_MINUTES,
     weeklyApplyTarget: 3,
-    planStart: mondayOf(today),
+    planStart: mondayOf(today) > PLAN_START ? mondayOf(today) : PLAN_START,
     onboarded: false,
   }
 }
@@ -59,6 +59,7 @@ export function defaultProfile(today = dayKey()): Profile {
 export function emptyDoc(today = dayKey()): HubDoc {
   return {
     version: 1,
+    planVersion: PLAN_VERSION,
     profile: defaultProfile(today),
     companies: seedCompanies(),
     jobs: [],
@@ -79,10 +80,16 @@ export function normalizeDoc(input: Partial<HubDoc> | undefined, today = dayKey(
   if (!input) return base
   const profile = { ...base.profile, ...(input.profile ?? {}) }
   profile.weights = { ...base.profile.weights, ...(input.profile?.weights ?? {}) }
+  // Saved before the 9-week plan: move to its dates and session length once. Later changes in Settings stick.
+  if (input.planVersion !== PLAN_VERSION) {
+    profile.planStart = base.profile.planStart
+    profile.dailyLearnMinutes = SESSION_MINUTES
+  }
   return {
     ...base,
     ...input,
     version: 1,
+    planVersion: PLAN_VERSION,
     profile,
     companies: input.companies?.length ? input.companies : base.companies,
     jobs: input.jobs ?? [],
@@ -97,7 +104,9 @@ export function normalizeDoc(input: Partial<HubDoc> | undefined, today = dayKey(
   }
 }
 
-// ---------- roadmap ----------
+// ---------- prep plan ----------
+
+export const isWeekend = (k: DayKey) => [0, 6].includes(parseDay(k).getDay())
 
 /** 1-based week of the plan for a date, clamped to the plan's length. */
 export function planWeek(profile: Profile, today = dayKey()) {
@@ -105,32 +114,36 @@ export function planWeek(profile: Profile, today = dayKey()) {
   return Math.min(Math.max(w, 1), ROADMAP.length)
 }
 
-export function topicDone(doc: HubDoc, topicId: string) {
-  const topic = ALL_TOPICS.find((t) => t.id === topicId)
-  const p = doc.topics[topicId]
-  if (!topic || !p) return 0
-  return p.tasksDone.filter((id) => topic.tasks.some((t) => t.id === id)).length / topic.tasks.length
-}
+/** The calendar date a session falls on if you keep to the plan. */
+export const sessionDate = (profile: Profile, s: PlannedSession) => addDays(profile.planStart, (s.week - 1) * 7 + s.day - 1)
+
+export const planEnd = (profile: Profile) => addDays(profile.planStart, ROADMAP.length * 7 - 1)
+
+export const sessionDone = (doc: HubDoc, id: string) => doc.topics[id]?.status === 'done'
 
 export function planProgress(doc: HubDoc) {
-  const total = ALL_TOPICS.reduce((n, t) => n + t.tasks.length, 0)
-  const done = ALL_TOPICS.reduce((n, t) => n + (doc.topics[t.id]?.tasksDone.filter((id) => t.tasks.some((x) => x.id === id)).length ?? 0), 0)
-  return { done, total, pct: total ? done / total : 0 }
+  const total = ALL_SESSIONS.length
+  const done = ALL_SESSIONS.filter((s) => sessionDone(doc, s.id)).length
+  return { done, total, pct: done / total }
 }
 
-/** The next unchecked tasks: first from earlier weeks still open, then this week. */
-export function nextTasks(doc: HubDoc, today = dayKey(), limit = 3) {
-  const week = planWeek(doc.profile, today)
-  const out: { topicId: string; topicTitle: string; week: number; taskId: string; text: string }[] = []
-  for (const topic of ALL_TOPICS) {
-    if (topic.week > week) break
-    const done = doc.topics[topic.id]?.tasksDone ?? []
-    for (const task of topic.tasks) {
-      if (!done.includes(task.id)) out.push({ topicId: topic.id, topicTitle: topic.title, week: topic.week, taskId: task.id, text: task.text })
-      if (out.length >= limit) return out
-    }
+/** The next sessions to do, in order. Missed days just wait their turn. */
+export const nextSessions = (doc: HubDoc, limit = 1) => ALL_SESSIONS.filter((s) => !sessionDone(doc, s.id)).slice(0, limit)
+
+/** How many sessions from days before today are still open. */
+export const sessionsBehind = (doc: HubDoc, today = dayKey()) =>
+  ALL_SESSIONS.filter((s) => sessionDate(doc.profile, s) < today && !sessionDone(doc, s.id)).length
+
+/** Tick a session on or off. Ticking also logs its 45 minutes; unticking removes that entry. */
+export function toggleSession(doc: HubDoc, s: PlannedSession, today = dayKey()) {
+  const logId = `plan-${s.id}`
+  doc.log = doc.log.filter((e) => e.id !== logId)
+  if (sessionDone(doc, s.id)) {
+    delete doc.topics[s.id]
+    return
   }
-  return out
+  doc.topics[s.id] = { status: 'done', confidence: 0, tasksDone: [] }
+  doc.log.push({ id: logId, date: today, kind: s.kind, title: s.title, minutes: SESSION_MINUTES, notes: '', win: false, topicId: s.id })
 }
 
 // ---------- companies ----------
@@ -198,12 +211,16 @@ export function dueActions(apps: Application[], today = dayKey()) {
 
 // ---------- log ----------
 
+/** Log kinds that count as time spent on the job switch. */
+export const PREP_KINDS = ['learning', 'prep', 'apply']
+
+/** Prep days in a row. Weekends are free: they never break a streak, and count if you do log something. */
 export function learnStreak(log: HubDoc['log'], today = dayKey()) {
-  const days = new Set(log.filter((e) => e.kind === 'learning' || e.kind === 'prep').map((e) => e.date))
+  const days = new Set(log.filter((e) => PREP_KINDS.includes(e.kind)).map((e) => e.date))
   let streak = 0
   let k = days.has(today) ? today : addDays(today, -1)
-  while (days.has(k)) {
-    streak++
+  while (days.has(k) || isWeekend(k)) {
+    if (days.has(k)) streak++
     k = addDays(k, -1)
   }
   return streak

@@ -15,7 +15,7 @@ export const NAV = [
     { to: '/companies', label: 'Companies', icon: Building2, short: 'Companies' },
     { to: '/jobs', label: 'Jobs', icon: Briefcase, short: 'Jobs' },
     { to: '/applications', label: 'Applications', icon: KanbanSquare, short: 'Apps' },
-    { to: '/interview', label: 'Interview prep', icon: MessagesSquare, short: 'Prep' },
+    { to: '/interview', label: 'Interview practice', icon: MessagesSquare, short: 'Practice' },
   ] },
   { group: 'Review', items: [
     { to: '/report', label: 'Weekly report', icon: BarChart3, short: 'Report' },

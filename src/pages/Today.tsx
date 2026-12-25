@@ -1,23 +1,22 @@
-import { ArrowRight, Check, Flame, Plus } from 'lucide-react'
+import { ArrowRight, Flame, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { kindOf, LogDialog } from '@/components/LogDialog'
-import { Button, Card, CardTitle, Empty, PageHeader, Progress, ScoreBadge, Stat } from '@/components/ui'
-import { ROADMAP } from '@/data/roadmap'
-import { appliedInWeek, dayKey, dueActions, fmtDay, hours, learnStreak, minutesOn, mondayOf, nextTasks, planProgress, planWeek } from '@/lib/core'
+import { SessionCard } from '@/components/SessionCard'
+import { Button, Card, CardTitle, PageHeader, Progress, ScoreBadge, Stat } from '@/components/ui'
+import { APPLY_FROM_WEEK, ROADMAP } from '@/data/roadmap'
+import { appliedInWeek, dayKey, dueActions, fmtDay, hours, learnStreak, minutesOn, mondayOf, planProgress, planWeek, PREP_KINDS } from '@/lib/core'
 import { useHub } from '@/store/hub'
 
 export function Today() {
   const doc = useHub((s) => s.doc)
-  const update = useHub((s) => s.update)
   const [logOpen, setLogOpen] = useState(false)
   const today = dayKey()
   const { profile } = doc
   const week = planWeek(profile, today)
   const plan = ROADMAP[week - 1]
-  const tasks = nextTasks(doc, today, 4)
   const progress = planProgress(doc)
-  const learned = minutesOn(doc.log, today, ['learning', 'prep'])
+  const learned = minutesOn(doc.log, today, PREP_KINDS)
   const streak = learnStreak(doc.log, today)
   const applied = appliedInWeek(doc.applications, mondayOf(today))
   const { due, rounds } = dueActions(doc.applications, today)
@@ -26,13 +25,6 @@ export function Today() {
     .filter((j) => !j.dismissed && j.score >= 4 && !doc.applications.some((a) => a.jobId === j.id))
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
-
-  const tick = (topicId: string, taskId: string) =>
-    update((d) => {
-      const p = (d.topics[topicId] ??= { status: 'doing', confidence: 0, tasksDone: [] })
-      if (!p.tasksDone.includes(taskId)) p.tasksDone.push(taskId)
-      p.status = 'doing'
-    })
 
   return (
     <>
@@ -46,48 +38,8 @@ export function Today() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Learning today" value={hours(learned)} hint={`Goal ${profile.dailyLearnMinutes} min`}>
-          <Progress value={learned / Math.max(1, profile.dailyLearnMinutes)} className="mt-2" />
-        </Stat>
-        <Stat label="Learning streak" value={<span className="inline-flex items-center gap-1">{streak}<Flame className="size-6 text-gold" /></span>} hint={streak ? 'days in a row' : 'Log a session to start one'} />
-        <Stat label="Applied this week" value={`${applied} / ${profile.weeklyApplyTarget}`} hint={week < 3 ? 'Applying starts in week 3' : undefined}>
-          <Progress value={applied / Math.max(1, profile.weeklyApplyTarget)} className="mt-2" />
-        </Stat>
-        <Stat label="Prep plan" value={`${Math.round(progress.pct * 100)}%`} hint={`${progress.done} of ${progress.total} tasks`}>
-          <Progress value={progress.pct} className="mt-2" />
-        </Stat>
-      </div>
-
-      <div className="mt-4 grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-        <Card>
-          <CardTitle action={<Link to="/plan" className="text-sm font-semibold text-primary">Full plan →</Link>}>Do this next</CardTitle>
-          <p className="-mt-1 mb-3 text-sm text-muted-foreground">{plan.goal}</p>
-          {tasks.length ? (
-            <ul className="grid gap-2">
-              {tasks.map((t) => (
-                <li key={t.taskId} className="flex items-start gap-3 rounded-xl bg-muted p-3">
-                  <button type="button" onClick={() => tick(t.topicId, t.taskId)} className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg border-2 border-primary/50 hover:bg-accent" aria-label={`Mark done: ${t.text}`}>
-                    <Check className="size-3.5 opacity-0 hover:opacity-60" />
-                  </button>
-                  <div className="min-w-0">
-                    <div className="text-sm font-semibold">{t.text}</div>
-                    <div className="text-xs text-muted-foreground">
-                      Week {t.week} · {t.topicTitle}
-                      {t.week < week && <span className="ml-1 font-semibold text-warning">· catch up</span>}
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty title="All caught up for this week">Take a mock interview, or get ahead on next week.</Empty>
-          )}
-          <div className="mt-3 rounded-xl border border-border p-3 text-sm">
-            <span className="font-semibold">This week's job action: </span>
-            {plan.jobAction}
-          </div>
-        </Card>
+      <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <SessionCard action={<Link to="/plan" className="shrink-0 text-sm font-semibold text-primary">Full plan →</Link>} />
 
         <div className="grid content-start gap-4">
           <Card>
@@ -132,6 +84,19 @@ export function Today() {
             )}
           </Card>
         </div>
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat label="Prep today" value={hours(learned)} hint={`Goal ${profile.dailyLearnMinutes} min`}>
+          <Progress value={learned / Math.max(1, profile.dailyLearnMinutes)} className="mt-2" />
+        </Stat>
+        <Stat label="Prep streak" value={<span className="inline-flex items-center gap-1">{streak}<Flame className="size-6 text-gold" /></span>} hint={streak ? 'weekdays in a row' : 'Finish a session to start one'} />
+        <Stat label="Applied this week" value={`${applied} / ${profile.weeklyApplyTarget}`} hint={week < APPLY_FROM_WEEK ? `Starts in week ${APPLY_FROM_WEEK}` : undefined}>
+          <Progress value={applied / Math.max(1, profile.weeklyApplyTarget)} className="mt-2" />
+        </Stat>
+        <Stat label="Prep plan" value={`${Math.round(progress.pct * 100)}%`} hint={`${progress.done} of ${progress.total} sessions`}>
+          <Progress value={progress.pct} className="mt-2" />
+        </Stat>
       </div>
 
       <Card className="mt-4">

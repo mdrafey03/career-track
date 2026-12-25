@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { parsePipeline, parseReport, parseTracker } from '../../scripts/engine-export.mjs'
 import { seedCompanies } from '@/data/companies'
-import { ALL_TOPICS, ROADMAP } from '@/data/roadmap'
+import { ALL_SESSIONS, ROADMAP } from '@/data/roadmap'
 import { QUESTIONS } from '@/data/questions'
-import { addDays, appliedInWeek, companyFit, dueActions, emptyDoc, learnStreak, mondayOf, newApplication, nextTasks, normalizeDoc, planProgress, planWeek } from '@/lib/core'
+import { addDays, appliedInWeek, companyFit, dueActions, emptyDoc, isWeekend, learnStreak, mondayOf, newApplication, nextSessions, normalizeDoc, planEnd, planProgress, planWeek, sessionDate, sessionsBehind, toggleSession } from '@/lib/core'
 import { isEngineExport, makeBackup, mergeEngineExport, readBackup, type EngineExport } from '@/lib/importer'
 
 describe('dates and plan', () => {
@@ -12,30 +12,50 @@ describe('dates and plan', () => {
     expect(mondayOf('2026-12-14')).toBe('2026-12-14')
     expect(mondayOf('2026-12-20')).toBe('2026-12-14') // Sunday
   })
-  it('works out the plan week and clamps it', () => {
-    const doc = emptyDoc('2026-12-14')
-    expect(planWeek(doc.profile, '2026-12-14')).toBe(1)
-    expect(planWeek(doc.profile, '2026-12-21')).toBe(2)
-    expect(planWeek(doc.profile, '2026-12-01')).toBe(1)
-    expect(planWeek(doc.profile, '2027-12-01')).toBe(ROADMAP.length)
+  it('runs 9 weeks from Monday 28 December to Sunday 28 February', () => {
+    const { profile } = emptyDoc('2026-12-25')
+    expect(profile.planStart).toBe('2026-12-28')
+    expect(planEnd(profile)).toBe('2027-02-28')
+    expect(planWeek(profile, '2026-12-25')).toBe(1)
+    expect(planWeek(profile, '2027-01-04')).toBe(2)
+    expect(planWeek(profile, '2027-12-01')).toBe(ROADMAP.length)
+    expect(sessionDate(profile, ALL_SESSIONS[0])).toBe('2026-12-28')
+    expect(sessionDate(profile, ALL_SESSIONS.at(-1)!)).toBe('2027-02-26')
+    expect(ALL_SESSIONS.some((s) => isWeekend(sessionDate(profile, s)))).toBe(false)
   })
-  it('suggests unfinished tasks, earliest first, then moves on as tasks are ticked', () => {
-    const doc = emptyDoc('2026-12-14')
-    const first = nextTasks(doc, '2026-12-15', 2)
-    expect(first[0].taskId).toBe(ALL_TOPICS[0].tasks[0].id)
-    doc.topics[first[0].topicId] = { status: 'doing', confidence: 0, tasksDone: [first[0].taskId] }
-    expect(nextTasks(doc, '2026-12-15', 1)[0].taskId).toBe(first[1].taskId)
+  it('has five sessions a week, each adding up to 45 minutes', () => {
+    for (const w of ROADMAP) expect(w.sessions).toHaveLength(5)
+    for (const s of ALL_SESSIONS) expect([s.title, s.steps.reduce((sum, x) => sum + Number.parseInt(x), 0)]).toEqual([s.title, 45])
+    for (const s of ALL_SESSIONS) if (s.category) expect(QUESTIONS.some((q) => q.category === s.category)).toBe(true)
+  })
+  it('moves to the next session when one is done, and logs the time once', () => {
+    const doc = emptyDoc('2026-12-25')
+    const [first, second] = ALL_SESSIONS
+    toggleSession(doc, first, '2026-12-28')
+    expect(nextSessions(doc)[0].id).toBe(second.id)
     expect(planProgress(doc).done).toBe(1)
+    expect(doc.log).toHaveLength(1)
+    expect(doc.log[0].minutes).toBe(45)
+    toggleSession(doc, first, '2026-12-28')
+    expect(planProgress(doc).done).toBe(0)
+    expect(doc.log).toHaveLength(0)
   })
-  it('never suggests tasks from future weeks', () => {
-    const doc = emptyDoc('2026-12-14')
-    const tasks = nextTasks(doc, '2026-12-15', 100)
-    expect(tasks.every((t) => t.week === 1)).toBe(true)
+  it('counts only missed days as behind', () => {
+    const doc = emptyDoc('2026-12-25')
+    expect(sessionsBehind(doc, '2026-12-28')).toBe(0)
+    expect(sessionsBehind(doc, '2026-12-30')).toBe(2)
+    expect(sessionsBehind(doc, '2027-01-04')).toBe(5)
+  })
+  it('moves an older saved plan to the new dates once, then respects changes', () => {
+    const old = { ...emptyDoc('2026-12-19'), planVersion: undefined }
+    old.profile = { ...old.profile, planStart: '2026-12-14', dailyLearnMinutes: 60, name: 'Test' }
+    const moved = normalizeDoc(old, '2026-12-25')
+    expect(moved.profile).toMatchObject({ planStart: '2026-12-28', dailyLearnMinutes: 45, name: 'Test' })
+    moved.profile.planStart = '2027-01-04'
+    expect(normalizeDoc(moved, '2026-12-25').profile.planStart).toBe('2027-01-04')
   })
   it('has unique ids across the plan and question bank', () => {
-    const taskIds = ALL_TOPICS.flatMap((t) => t.tasks.map((x) => x.id))
-    expect(new Set(taskIds).size).toBe(taskIds.length)
-    expect(new Set(ALL_TOPICS.map((t) => t.id)).size).toBe(ALL_TOPICS.length)
+    expect(new Set(ALL_SESSIONS.map((s) => s.id)).size).toBe(ALL_SESSIONS.length)
     expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(QUESTIONS.length)
     expect(new Set(seedCompanies().map((c) => c.id)).size).toBe(seedCompanies().length)
   })
@@ -61,6 +81,8 @@ describe('log and applications', () => {
     expect(learnStreak([e('2026-12-18'), e('2026-12-17'), e('2026-12-15')], today)).toBe(2)
     expect(learnStreak([e('2026-12-19'), e('2026-12-18')], today)).toBe(2)
     expect(learnStreak([e('2026-12-19', 'office')], today)).toBe(0)
+    // Friday and Monday: the free weekend does not break it.
+    expect(learnStreak([e('2026-12-18'), e('2026-12-21')], '2026-12-21')).toBe(2)
   })
   it('counts applications in a week and finds due follow-ups', () => {
     const apps = [

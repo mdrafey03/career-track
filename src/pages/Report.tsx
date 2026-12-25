@@ -1,8 +1,8 @@
 import { ChevronLeft, ChevronRight, Printer } from 'lucide-react'
 import { useState } from 'react'
 import { Button, Card, CardTitle, PageHeader, Stat } from '@/components/ui'
-import { ALL_TOPICS, ROADMAP } from '@/data/roadmap'
-import { addDays, dayKey, fmtDay, hours, mondayOf, nextTasks, planWeek } from '@/lib/core'
+import { ALL_SESSIONS, ROADMAP } from '@/data/roadmap'
+import { addDays, dayKey, fmtDay, hours, mondayOf, nextSessions, planWeek, PREP_KINDS } from '@/lib/core'
 import { useHub } from '@/store/hub'
 
 export function Report() {
@@ -16,9 +16,9 @@ export function Report() {
   const rounds = doc.applications.flatMap((a) => a.rounds.filter((r) => inWeek(r.date)).map((r) => ({ a, r })))
   const wins = log.filter((e) => e.win)
   const mocks = doc.mocks.filter((m) => inWeek(m.date))
-  const topicsTouched = [...new Set(log.map((e) => e.topicId).filter(Boolean))].map((id) => ALL_TOPICS.find((t) => t.id === id)?.title).filter(Boolean)
+  const topicsTouched = [...new Set(log.map((e) => e.topicId).filter(Boolean))].map((id) => ALL_SESSIONS.find((t) => t.id === id)?.title).filter(Boolean)
   const nextWeek = planWeek(doc.profile, end)
-  const upcoming = nextTasks(doc, end, 4)
+  const upcoming = nextSessions(doc, 5)
   const followUps = doc.applications.filter((a) => a.stage !== 'closed' && a.nextActionOn && a.nextActionOn < addDays(end, 7))
 
   return (
@@ -35,7 +35,7 @@ export function Report() {
         }
       />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Learning + prep" value={hours(min(['learning', 'prep']))} hint={`Goal ${hours(doc.profile.dailyLearnMinutes * 7)}`} />
+        <Stat label="Interview prep" value={hours(min(PREP_KINDS))} hint={`Goal ${hours(doc.profile.dailyLearnMinutes * 5)}`} />
         <Stat label="Applications" value={`${applied.length} / ${doc.profile.weeklyApplyTarget}`} />
         <Stat label="Interview rounds" value={rounds.length} />
         <Stat label="CV wins at work" value={wins.length} />
@@ -55,8 +55,7 @@ export function Report() {
         <Card>
           <CardTitle>Next week's focus · plan week {nextWeek}: {ROADMAP[nextWeek - 1].theme}</CardTitle>
           <ol className="grid list-decimal gap-1.5 pl-5 text-sm">
-            {upcoming.map((t) => <li key={t.taskId}>{t.text}</li>)}
-            <li>{ROADMAP[nextWeek - 1].jobAction}</li>
+            {upcoming.map((t) => <li key={t.id}>{t.title}</li>)}
             {followUps.map((a) => <li key={a.id}>{a.nextAction || 'Follow up'}: {a.company}</li>)}
           </ol>
         </Card>

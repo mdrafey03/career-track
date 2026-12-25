@@ -1,390 +1,158 @@
 /**
- * The 12-week plan for a QA lead moving to a QA Lead / Senior SDET role at a top
- * Bangalore company. Built for someone with a full-time job: about an hour on
- * weekdays and 2–3 hours on Saturday and Sunday. Applying starts in week 3,
- * not after the plan: interviews are part of the preparation.
+ * The prep plan: 9 weeks, one 45-minute session each weekday, weekends free.
+ * It goes deep on what a data / ETL QA lead is asked most (SQL, ETL, test data
+ * management, leading a team) and only covers the basics of API and UI automation.
+ * Fridays from week 3 are for applying, inside the same 45 minutes.
  */
 
-export interface Resource {
-  label: string
-  url: string
-}
+/** Monday of week 1. Nine weeks from here end on Sunday 28 February 2027. */
+export const PLAN_START = '2026-12-28'
+/** Bump when the plan changes shape, so saved profiles pick up the new dates once. */
+export const PLAN_VERSION = 2
+export const SESSION_MINUTES = 45
+export const APPLY_FROM_WEEK = 3
 
-export interface Topic {
+export interface Session {
   id: string
   title: string
-  /** Why it matters for the target role, in one line. */
-  why: string
-  tasks: { id: string; text: string }[]
-  resources: Resource[]
-  /** Question-bank categories this topic prepares you for. */
-  categories: string[]
+  /** Three steps that add up to 45 minutes. */
+  steps: [string, string, string]
+  link?: { label: string; url: string }
+  /** Question-bank category to practise with. */
+  category?: string
+  kind: 'learning' | 'prep' | 'apply'
 }
 
 export interface Week {
   n: number
   theme: string
   goal: string
-  topics: Topic[]
-  /** The job-search action for the week, alongside learning. */
-  jobAction: string
+  sessions: Session[]
 }
 
-const t = (id: string, list: string[]) => list.map((text, i) => ({ id: `${id}.${i + 1}`, text }))
+type Draft = Omit<Session, 'id' | 'kind'> & { kind?: Session['kind'] }
 
-export const ROADMAP: Week[] = [
+const sql50 = { label: 'LeetCode SQL 50', url: 'https://leetcode.com/studyplan/top-sql-50/' }
+const sqlbolt = { label: 'SQLBolt lessons', url: 'https://sqlbolt.com/' }
+const plsql = { label: 'Oracle PL/SQL guide', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/' }
+const postman = { label: 'Postman Learning Center', url: 'https://learning.postman.com/' }
+const selenium = { label: 'Selenium documentation', url: 'https://www.selenium.dev/documentation/' }
+
+const apply = (extra: string): Draft => ({
+  title: 'Apply to 3 jobs',
+  kind: 'apply',
+  steps: ['15 min: pick 3 good matches on the Jobs page', '20 min: apply with your latest resume', extra],
+})
+
+const WEEKS: { theme: string; goal: string; sessions: Draft[] }[] = [
   {
-    n: 1,
-    theme: 'Reset and position',
-    goal: 'Know exactly what you are aiming for, and get your CV and profiles ready to be found.',
-    jobAction: 'Update your CV with Career Track wins; refresh LinkedIn and Naukri headlines to "QA Lead | SQL & PL/SQL | Test Data Management (Delphix) | Test Strategy".',
-    topics: [
-      {
-        id: 'w1-target',
-        title: 'Choose your target role',
-        why: 'Recruiters search by title. One clear title gets more calls than a mixed profile.',
-        categories: ['Behavioural'],
-        tasks: t('w1-target', [
-          'Read 10 "QA Lead" and 10 "Senior SDET" job posts in Bangalore; note the skills that repeat',
-          'Write your 2-line pitch: who you are, what you are great at, what you want next',
-          'Pick a primary title and one backup (e.g. QA Lead, then Test Data Management Lead)',
-        ]),
-        resources: [
-          { label: 'LinkedIn: QA Lead jobs in Bengaluru', url: 'https://www.linkedin.com/jobs/search/?keywords=QA%20Lead&location=Bengaluru' },
-          { label: 'Naukri: QA Lead jobs in Bangalore', url: 'https://www.naukri.com/qa-lead-jobs-in-bangalore' },
-        ],
-      },
-      {
-        id: 'w1-sql',
-        title: 'SQL refresh: the everyday 80%',
-        why: 'Almost every QA interview at a product company or bank has a live SQL round.',
-        categories: ['SQL'],
-        tasks: t('w1-sql', [
-          'SELECT, WHERE, ORDER BY, DISTINCT, LIKE, IN, BETWEEN',
-          'INNER / LEFT / RIGHT / FULL / SELF joins, with one example each',
-          'GROUP BY, HAVING, COUNT/SUM/AVG; the difference between WHERE and HAVING',
-          'Solve 10 easy problems from the SQL 50 list',
-        ]),
-        resources: [
-          { label: 'SQLBolt (interactive lessons)', url: 'https://sqlbolt.com/' },
-          { label: 'LeetCode SQL 50', url: 'https://leetcode.com/studyplan/top-sql-50/' },
-        ],
-      },
+    theme: 'Introduction and SQL basics',
+    goal: 'Introduce yourself well and write everyday SQL without looking it up.',
+    sessions: [
+      { title: 'Your 60-second introduction', kind: 'prep', category: 'Behavioural', steps: ['15 min: write who you are, your 2 best results, what you want next', '15 min: cut it to 60 seconds', '15 min: say it aloud 5 times and record the last one'] },
+      { title: 'SQL joins', category: 'SQL', link: sqlbolt, steps: ['15 min: revise INNER, LEFT, RIGHT, FULL and SELF joins', '20 min: write one query for each', '10 min: explain LEFT vs INNER aloud'] },
+      { title: 'GROUP BY and HAVING', category: 'SQL', link: sqlbolt, steps: ['15 min: revise COUNT, SUM, AVG with GROUP BY', '20 min: solve 3 easy problems', '10 min: explain WHERE vs HAVING aloud'] },
+      { title: 'Subqueries and CTEs', category: 'SQL', link: sql50, steps: ['15 min: revise subqueries, EXISTS vs IN, and WITH', '20 min: solve 2 problems', '10 min: explain when you would use a CTE'] },
+      { title: 'Update LinkedIn and Naukri', kind: 'apply', steps: ['15 min: upload the new resume to both', '20 min: update headline, skills and current job', '10 min: turn on job alerts for Bangalore'] },
     ],
   },
   {
-    n: 2,
-    theme: 'Advanced SQL and PL/SQL',
-    goal: 'Answer the "tricky" SQL questions and talk confidently about PL/SQL you have used.',
-    jobAction: 'Shortlist 15 companies on the Companies page and rate at least 5 of them.',
-    topics: [
-      {
-        id: 'w2-sql-adv',
-        title: 'Advanced SQL',
-        why: 'Window functions and "Nth highest salary" style questions separate seniors from juniors.',
-        categories: ['SQL'],
-        tasks: t('w2-sql-adv', [
-          'Subqueries vs joins; correlated subqueries; EXISTS vs IN',
-          'CTEs (WITH), including one recursive CTE',
-          'Window functions: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, running totals',
-          'Classic questions: Nth highest salary, duplicates, delete duplicates, employees earning more than their manager',
-          'Indexes, execution plans, and why a query is slow',
-          'Solve 10 medium problems from the SQL 50 list',
-        ]),
-        resources: [
-          { label: 'LeetCode SQL 50', url: 'https://leetcode.com/studyplan/top-sql-50/' },
-          { label: 'Window functions (Mode SQL tutorial)', url: 'https://mode.com/sql-tutorial/sql-window-functions' },
-        ],
-      },
-      {
-        id: 'w2-plsql',
-        title: 'PL/SQL refresh',
-        why: 'Your PL/SQL background is a differentiator for banks and data-heavy teams. Make it sound current.',
-        categories: ['PL/SQL'],
-        tasks: t('w2-plsql', [
-          'Blocks, variables, %TYPE and %ROWTYPE',
-          'Procedures vs functions vs packages',
-          'Cursors: implicit, explicit, cursor FOR loops, BULK COLLECT and FORALL',
-          'Exceptions: predefined, user-defined, RAISE_APPLICATION_ERROR',
-          'Triggers (row vs statement) and when not to use them',
-          'Write one procedure that validates data and logs failures: talk about it in interviews',
-        ]),
-        resources: [{ label: 'Oracle PL/SQL language reference', url: 'https://docs.oracle.com/en/database/oracle/oracle-database/19/lnpls/' }],
-      },
+    theme: 'SQL interview questions',
+    goal: 'Solve the SQL questions that come up in almost every interview.',
+    sessions: [
+      { title: 'Second and Nth highest salary', category: 'SQL', link: sql50, steps: ['10 min: learn the MAX and DENSE_RANK ways', '25 min: write both from memory', '10 min: explain how ties are handled'] },
+      { title: 'Find and delete duplicates', category: 'SQL', link: sql50, steps: ['10 min: learn GROUP BY and ROW_NUMBER ways', '25 min: write both from memory', '10 min: explain which row you keep, and why'] },
+      { title: 'ROW_NUMBER, RANK, DENSE_RANK', category: 'SQL', link: sql50, steps: ['15 min: revise the three and how ties differ', '20 min: write "top 3 earners per department"', '10 min: explain the difference aloud'] },
+      { title: 'LAG, LEAD and running totals', category: 'SQL', link: sql50, steps: ['15 min: revise LAG, LEAD and SUM OVER', '20 min: compare each month with the previous one', '10 min: link it to a check you do at work'] },
+      { title: 'Timed SQL test', kind: 'prep', category: 'SQL', link: sql50, steps: ['35 min: solve 4 problems, no notes', '5 min: mark what you got wrong', '5 min: write down the 2 topics to repeat'] },
     ],
   },
   {
-    n: 3,
-    theme: 'Testing fundamentals, the lead way',
-    goal: 'Explain test strategy and design like someone who owns quality, not someone who writes test cases.',
-    jobAction: 'Start applying: 3 applications this week to companies rated 4 or more. Log each one.',
-    topics: [
-      {
-        id: 'w3-design',
-        title: 'Test design techniques',
-        why: 'Asked in every QA round, and the base of good automation.',
-        categories: ['Testing fundamentals'],
-        tasks: t('w3-design', [
-          'Equivalence partitioning and boundary value analysis, with one worked example',
-          'Decision tables and state-transition testing',
-          'Pairwise testing; error guessing; exploratory testing charters',
-          'Verification vs validation; severity vs priority; retesting vs regression',
-          'Defect life cycle and a good bug report',
-        ]),
-        resources: [{ label: 'ISTQB Foundation syllabus (free PDF)', url: 'https://www.istqb.org/certifications/certified-tester-foundation-level' }],
-      },
-      {
-        id: 'w3-strategy',
-        title: 'Test strategy, planning and metrics',
-        why: 'Lead interviews test whether you can plan and defend quality for a release.',
-        categories: ['QA leadership'],
-        tasks: t('w3-strategy', [
-          'Test strategy vs test plan; what goes in each',
-          'Risk-based testing: how you choose what not to test',
-          'Entry/exit criteria and release sign-off',
-          'Metrics that matter: defect leakage, escape rate, automation coverage, cycle time',
-          'Shift-left: how QA joins refinement and design reviews',
-        ]),
-        resources: [{ label: 'Martin Fowler: The Practical Test Pyramid', url: 'https://martinfowler.com/articles/practical-test-pyramid.html' }],
-      },
+    theme: 'ETL and data testing',
+    goal: 'Explain clearly how you test data from source to target.',
+    sessions: [
+      { title: 'Source-to-target checks', category: 'TDM & data', steps: ['15 min: list every check: counts, sums, nulls, duplicates, rules', '20 min: write SQL for 3 of them', '10 min: explain your approach aloud'] },
+      { title: 'Full load vs incremental load', category: 'TDM & data', steps: ['15 min: revise both, and how new rows are picked', '20 min: write 6 test cases for an incremental load', '10 min: explain late and deleted records'] },
+      { title: 'History tables (SCD type 1 and 2)', category: 'TDM & data', steps: ['15 min: revise type 1 and type 2', '20 min: write SQL that finds two current rows for one key', '10 min: explain type 2 with an example'] },
+      { title: 'Finding a wrong total', category: 'TDM & data', steps: ['15 min: list reasons a total is wrong when counts match', '20 min: write your own real example as a story', '10 min: tell it aloud in 2 minutes'] },
+      apply('10 min: add each one to the Applications board'),
     ],
   },
   {
-    n: 4,
-    theme: 'Programming for automation',
-    goal: 'Write simple programs live without freezing. This is the biggest gap for most manual-heavy QA leads.',
-    jobAction: '3 more applications. Follow up on anything older than 7 days.',
-    topics: [
-      {
-        id: 'w4-java',
-        title: 'Java core for testers',
-        why: 'Most Bangalore automation roles use Java with Selenium or Rest Assured; coding rounds are common.',
-        categories: ['Coding'],
-        tasks: t('w4-java', [
-          'OOP: class, object, inheritance, polymorphism, abstraction, encapsulation, with examples',
-          'Strings: reverse, palindrome, count characters, remove duplicates',
-          'Arrays and collections: ArrayList, HashMap, HashSet; find duplicates, second largest',
-          'Exceptions, try-with-resources, reading a file',
-          'Write 20 small programs and keep them in a GitHub repo',
-        ]),
-        resources: [
-          { label: 'Dev.java (official Java tutorials)', url: 'https://dev.java/learn/' },
-          { label: 'Exercism Java track', url: 'https://exercism.org/tracks/java' },
-        ],
-      },
+    theme: 'Test data management',
+    goal: 'Make Delphix and masking your strongest topic: few candidates know it.',
+    sessions: [
+      { title: 'Why companies need test data management', category: 'TDM & data', steps: ['15 min: revise privacy law, realistic data, fast refresh', '20 min: compare masked, synthetic and subset data', '10 min: explain it to a non-technical manager'] },
+      { title: 'Delphix: dSource, VDB, snapshots', category: 'TDM & data', steps: ['20 min: revise each term, and refresh and rewind', '15 min: draw the flow from production to test', '10 min: explain the drawing aloud'] },
+      { title: 'Masking algorithms', category: 'TDM & data', steps: ['20 min: revise secure lookup, segment mapping, tokenisation, min-max', '15 min: match each one to a column type', '10 min: explain which you used, and why'] },
+      { title: 'Keeping masked data consistent', category: 'TDM & data', steps: ['15 min: revise keys that must match across tables and databases', '15 min: write SQL that finds broken keys after masking', '15 min: write your best Delphix story'] },
+      apply('10 min: follow up on last week’s applications'),
     ],
   },
   {
-    n: 5,
-    theme: 'UI automation',
-    goal: 'Build and explain a small UI automation suite end to end.',
-    jobAction: '3 applications. Do one mock interview on testing fundamentals.',
-    topics: [
-      {
-        id: 'w5-selenium',
-        title: 'Selenium WebDriver or Playwright',
-        why: 'Every QA Lead / SDET JD asks for one of them. Selenium is still most common; Playwright is rising fast.',
-        categories: ['Automation'],
-        tasks: t('w5-selenium', [
-          'Locators: id, name, CSS, XPath (relative, axes); which to prefer and why',
-          'Waits: implicit, explicit, fluent; why Thread.sleep is wrong',
-          'Handling alerts, frames, windows, dropdowns, file upload',
-          'TestNG or JUnit: annotations, groups, data providers, parallel runs',
-          'Automate login + 3 flows on a practice site',
-        ]),
-        resources: [
-          { label: 'Selenium documentation', url: 'https://www.selenium.dev/documentation/' },
-          { label: 'Playwright (Java) docs', url: 'https://playwright.dev/java/docs/intro' },
-          { label: 'Practice site: the-internet', url: 'https://the-internet.herokuapp.com/' },
-        ],
-      },
+    theme: 'PL/SQL and testing basics',
+    goal: 'Refresh what you already know, so basic questions are quick wins.',
+    sessions: [
+      { title: 'Procedures, functions, packages', category: 'PL/SQL', link: plsql, steps: ['15 min: revise the three and how they differ', '20 min: write one small procedure', '10 min: explain it aloud'] },
+      { title: 'Cursors, exceptions, triggers', category: 'PL/SQL', link: plsql, steps: ['20 min: revise all three, plus BULK COLLECT', '15 min: add exception handling to yesterday’s procedure', '10 min: answer 2 PL/SQL questions aloud'] },
+      { title: 'Test design techniques', category: 'Testing fundamentals', steps: ['15 min: revise boundary values, partitions, decision tables', '20 min: apply all three to one form', '10 min: explain your cases aloud'] },
+      { title: 'Defects and test types', category: 'Testing fundamentals', steps: ['15 min: revise severity vs priority, smoke, sanity, regression', '20 min: answer 4 questions aloud', '10 min: write one model bug report'] },
+      apply('10 min: message 1 former colleague for a referral'),
     ],
   },
   {
-    n: 6,
-    theme: 'Framework and CI',
-    goal: 'Talk about framework design like an owner: structure, reporting, CI, flakiness.',
-    jobAction: '3 applications. Ask 2 ex-colleagues at target companies for referrals.',
-    topics: [
-      {
-        id: 'w6-framework',
-        title: 'Framework design',
-        why: '"Explain your framework" is the most common lead-level automation question.',
-        categories: ['Automation'],
-        tasks: t('w6-framework', [
-          'Page Object Model and Page Factory; why POM',
-          'Data-driven and keyword-driven; config and environments',
-          'Reporting (Extent / Allure), screenshots on failure, logs',
-          'Maven or Gradle basics; Git branching and pull requests',
-          'Run your suite in CI (GitHub Actions or Jenkins) on every push',
-          'Flaky tests: causes and how you fix them',
-        ]),
-        resources: [
-          { label: 'Allure Report docs', url: 'https://allurereport.org/docs/' },
-          { label: 'GitHub Actions quickstart', url: 'https://docs.github.com/en/actions/writing-workflows/quickstart' },
-        ],
-      },
+    theme: 'Leading a QA team',
+    goal: 'Answer the manager round with real, calm examples.',
+    sessions: [
+      { title: 'Test strategy for a new project', category: 'QA leadership', steps: ['15 min: list the parts of a strategy', '20 min: write one page for a project you know', '10 min: present it aloud'] },
+      { title: 'Release date fixed, testing not finished', category: 'QA leadership', steps: ['15 min: revise risk-based testing', '20 min: write what you would say to the manager', '10 min: say it aloud'] },
+      { title: 'Metrics and reporting', category: 'QA leadership', steps: ['15 min: revise defect leakage, coverage, cycle time', '20 min: pick 4 you would report, and why', '10 min: explain them aloud'] },
+      { title: 'Mentoring and handling conflict', category: 'QA leadership', steps: ['20 min: write one mentoring story', '15 min: write one conflict story', '10 min: tell both aloud'] },
+      apply('10 min: follow up on older applications'),
     ],
   },
   {
-    n: 7,
-    theme: 'API testing',
-    goal: 'Test an API manually and in code, and explain HTTP clearly.',
-    jobAction: '3 applications. Prepare 4 STAR stories in Interview prep.',
-    topics: [
-      {
-        id: 'w7-api',
-        title: 'REST API testing',
-        why: 'API testing is now expected of every QA lead; it is quick to learn with your SQL background.',
-        categories: ['API testing'],
-        tasks: t('w7-api', [
-          'HTTP methods, status codes, headers, idempotency, auth (Basic, Bearer, OAuth 2.0)',
-          'Postman: collections, environments, variables, pre-request scripts, tests, Newman in CI',
-          'Rest Assured: given/when/then, JSON path, schema validation',
-          'Contract and negative testing; what you check besides the status code',
-          'Automate 10 checks against a public practice API',
-        ]),
-        resources: [
-          { label: 'Postman Learning Center', url: 'https://learning.postman.com/' },
-          { label: 'Rest Assured usage guide', url: 'https://github.com/rest-assured/rest-assured/wiki/Usage' },
-          { label: 'Practice API: Restful Booker', url: 'https://restful-booker.herokuapp.com/apidoc/index.html' },
-        ],
-      },
+    theme: 'API and automation basics',
+    goal: 'Give honest, clear answers on API and Selenium. You don’t need to be an expert.',
+    sessions: [
+      { title: 'API basics', category: 'API testing', link: postman, steps: ['15 min: revise GET, POST, PUT, PATCH, DELETE', '15 min: learn the 8 common status codes', '15 min: answer 3 API questions aloud'] },
+      { title: 'Test an API in Postman', category: 'API testing', link: postman, steps: ['10 min: open a public practice API', '25 min: write 3 requests with checks', '10 min: explain what you check besides the status code'] },
+      { title: 'Selenium: locators and waits', category: 'Automation', link: selenium, steps: ['20 min: revise locators and the 3 kinds of wait', '15 min: write locators for 5 elements', '10 min: explain why Thread.sleep is a bad idea'] },
+      { title: 'Explain an automation framework', category: 'Automation', link: selenium, steps: ['20 min: revise Page Object Model and TestNG', '15 min: draw the parts of a framework', '10 min: explain it aloud in 2 minutes'] },
+      apply('10 min: update the Applications board'),
     ],
   },
   {
-    n: 8,
-    theme: 'Test data management (your edge)',
-    goal: 'Turn your Delphix and masking experience into a strong, current story: rare in QA leads, valued by banks.',
-    jobAction: '3 applications, prioritising finance GCCs where TDM matters. Mock interview on SQL.',
-    topics: [
-      {
-        id: 'w8-tdm',
-        title: 'TDM, Delphix and data masking',
-        why: 'Banks, insurers and healthcare GCCs must mask production data for testing. Few candidates can explain it well.',
-        categories: ['TDM & data'],
-        tasks: t('w8-tdm', [
-          'Why TDM: privacy laws (GDPR, India’s DPDP Act 2023), realistic data, refresh speed',
-          'Delphix virtualisation: dSource, VDB, snapshots, refresh, rewind, bookmarks',
-          'Masking: profiling, inventory, sensitive-data discovery, masking jobs',
-          'Masking algorithms: secure lookup, segment mapping, mapping, binary lookup, tokenisation, min-max, redaction; when to use which',
-          'Referential integrity and consistent masking across databases',
-          'Synthetic data vs masked production data; subsetting',
-          'Write one 2-minute story: the TDM problem you solved, with numbers (volume masked, time saved)',
-        ]),
-        resources: [
-          { label: 'Delphix documentation (search)', url: 'https://www.google.com/search?q=Delphix+continuous+compliance+masking+algorithms+documentation' },
-          { label: 'India DPDP Act 2023 (MeitY)', url: 'https://www.meity.gov.in/data-protection-framework' },
-        ],
-      },
-      {
-        id: 'w8-etl',
-        title: 'Data and ETL testing',
-        why: 'Opens a second door: data-quality and ETL QA roles pay well and use your SQL strength.',
-        categories: ['TDM & data'],
-        tasks: t('w8-etl', [
-          'Source-to-target checks: counts, sums, duplicates, nulls, transformations',
-          'SCD types 1 and 2; reconciliation queries',
-          'Data quality dimensions: accuracy, completeness, consistency, timeliness',
-        ]),
-        resources: [{ label: 'Great Expectations (data quality) docs', url: 'https://docs.greatexpectations.io/' }],
-      },
+    theme: 'Your stories and the hard questions',
+    goal: 'Have ready answers for the personal questions.',
+    sessions: [
+      { title: 'Stories: your best result, a serious bug', kind: 'prep', category: 'Behavioural', steps: ['20 min: write story 1 on Interview practice', '15 min: write story 2', '10 min: tell both aloud'] },
+      { title: 'Stories: a failure, a tight deadline', kind: 'prep', category: 'Behavioural', steps: ['20 min: write story 3', '15 min: write story 4', '10 min: tell both aloud'] },
+      { title: 'Your AI learning, and AI in testing', kind: 'prep', category: 'Modern QA', steps: ['15 min: write what you learned about AI and agents', '20 min: write 2 ways AI helps testing, and 1 risk', '10 min: explain it aloud in 2 minutes'] },
+      { title: 'Why leave, career gaps, salary', kind: 'prep', category: 'Behavioural', steps: ['15 min: write why you are leaving, kept positive', '15 min: write an honest line for any gap', '15 min: check pay for the role and set your range'] },
+      apply('10 min: prepare for any interview you have'),
     ],
   },
   {
-    n: 9,
-    theme: 'Leading quality',
-    goal: 'Answer manager-round questions with calm, specific examples.',
-    jobAction: '3 applications. Mock interview: behavioural + leadership.',
-    topics: [
-      {
-        id: 'w9-lead',
-        title: 'QA leadership and Agile',
-        why: 'At 10 years, the hiring manager round decides the level and the pay.',
-        categories: ['QA leadership', 'Behavioural'],
-        tasks: t('w9-lead', [
-          'Scrum and Kanban: ceremonies, QA’s role in each, Definition of Done',
-          'Estimation for testing; handling a release with too little time',
-          'Mentoring, reviewing test cases, growing juniors into automation',
-          'Stakeholder management: saying no to a release with data',
-          'Automation ROI and how you would build an automation roadmap for a new team',
-          'Production incident: how you ran the root-cause analysis',
-        ]),
-        resources: [{ label: 'The Scrum Guide', url: 'https://scrumguides.org/scrum-guide.html' }],
-      },
-    ],
-  },
-  {
-    n: 10,
-    theme: 'Modern QA toolkit',
-    goal: 'Show you are current: CI/CD, containers, performance and AI in testing.',
-    jobAction: '3 applications. Re-run Career Ops scan; tailor CVs for the top 3.',
-    topics: [
-      {
-        id: 'w10-modern',
-        title: 'CI/CD, Docker, performance, AI',
-        why: 'These come up as "do you have exposure to…" questions; a working answer is enough.',
-        categories: ['Modern QA'],
-        tasks: t('w10-modern', [
-          'CI/CD pipeline stages and where tests run (unit, API, UI, smoke)',
-          'Docker basics: image, container, running Selenium Grid in Docker',
-          'Performance testing with JMeter: thread groups, assertions, reading results',
-          'Cloud basics: what AWS or Azure services a QA touches',
-          'AI in testing: test-case generation, self-healing locators; where it helps and where it fails',
-        ]),
-        resources: [
-          { label: 'Docker: get started', url: 'https://docs.docker.com/get-started/' },
-          { label: 'Apache JMeter user manual', url: 'https://jmeter.apache.org/usermanual/get-started.html' },
-        ],
-      },
-    ],
-  },
-  {
-    n: 11,
-    theme: 'Interview drills',
-    goal: 'Practise out loud until answers are short, structured and specific.',
-    jobAction: 'Keep 3 applications a week going. Two mock interviews.',
-    topics: [
-      {
-        id: 'w11-drills',
-        title: 'Mock interviews and stories',
-        why: 'Knowing the answer is not the same as saying it well under pressure.',
-        categories: ['Behavioural', 'Coding', 'SQL'],
-        tasks: t('w11-drills', [
-          '8 STAR stories written (conflict, failure, leadership, process improvement, tight deadline, production bug, mentoring, automation win)',
-          'Two timed mock interviews (Career Ops interview practice, or a friend)',
-          '10 coding questions in 30 minutes each, out loud',
-          '10 SQL questions in 10 minutes each',
-          'Your answers to: why are you leaving, why this company, expected salary',
-        ]),
-        resources: [{ label: 'LeetCode SQL 50', url: 'https://leetcode.com/studyplan/top-sql-50/' }],
-      },
-    ],
-  },
-  {
-    n: 12,
-    theme: 'Close strong',
-    goal: 'Company-specific prep for live interviews, and negotiate well.',
-    jobAction: 'Prep each interview from the company brief; negotiate every offer.',
-    topics: [
-      {
-        id: 'w12-close',
-        title: 'Company prep and negotiation',
-        why: 'The offer stage is where most candidates leave money on the table.',
-        categories: ['Behavioural'],
-        tasks: t('w12-close', [
-          'For each interview: what the company builds, the team, recent news, their interview pattern',
-          'Check salary data for the role on AmbitionBox, Glassdoor and Levels.fyi',
-          'Negotiation: anchor on market data, not your current CTC; ask for the breakdown (fixed, variable, joining bonus, ESOPs)',
-          'Notice period plan: buyout, early release, or serve it',
-        ]),
-        resources: [
-          { label: 'AmbitionBox salaries', url: 'https://www.ambitionbox.com/salaries' },
-          { label: 'Levels.fyi (India)', url: 'https://www.levels.fyi/' },
-        ],
-      },
+    theme: 'Mock interviews',
+    goal: 'Practise full interviews and fix the last weak spots. Then you are ready.',
+    sessions: [
+      { title: 'Mock: SQL round', kind: 'prep', category: 'SQL', steps: ['30 min: 4 SQL questions, talking as you write', '10 min: check your answers', '5 min: log the score'] },
+      { title: 'Mock: ETL and test data round', kind: 'prep', category: 'TDM & data', steps: ['30 min: 6 questions aloud, 5 minutes each', '10 min: compare with the key points', '5 min: log the score'] },
+      { title: 'Mock: manager round', kind: 'prep', category: 'QA leadership', steps: ['30 min: introduction, 3 lead questions, 2 stories', '10 min: listen to your recording', '5 min: log the score'] },
+      { title: 'Fix your 3 weakest answers', kind: 'prep', steps: ['10 min: pick the 3 lowest answers', '25 min: rewrite and practise them', '10 min: say all 3 again'] },
+      { title: 'Offer and notice period plan', kind: 'prep', category: 'Behavioural', steps: ['15 min: set your lowest and target pay', '15 min: plan your notice period and handover', '15 min: apply to 2 more jobs'] },
     ],
   },
 ]
 
-export const ALL_TOPICS = ROADMAP.flatMap((w) => w.topics.map((topic) => ({ ...topic, week: w.n })))
+export const ROADMAP: Week[] = WEEKS.map((w, i) => ({
+  n: i + 1,
+  theme: w.theme,
+  goal: w.goal,
+  sessions: w.sessions.map((s, j) => ({ kind: 'learning', ...s, id: `p2-w${i + 1}-d${j + 1}` })),
+}))
+
+/** Every session in order. `day` is 1–5, Monday to Friday. */
+export const ALL_SESSIONS = ROADMAP.flatMap((w) => w.sessions.map((s, j) => ({ ...s, week: w.n, day: j + 1 })))
+export type PlannedSession = (typeof ALL_SESSIONS)[number]

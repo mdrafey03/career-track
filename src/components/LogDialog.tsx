@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
-import { ALL_TOPICS } from '@/data/roadmap'
+import { ALL_SESSIONS } from '@/data/roadmap'
 import { dayKey, uid } from '@/lib/core'
 import type { LogEntry, LogKind } from '@/lib/types'
 import { useHub } from '@/store/hub'
@@ -95,10 +95,10 @@ export function LogDialog({ open, onClose, initial }: { open: boolean; onClose: 
           </Field>
         </div>
         {(e.kind === 'learning' || e.kind === 'prep') && (
-          <Field label="Plan topic (optional)">
+          <Field label="Plan session (optional)">
             <Select value={e.topicId ?? ''} onChange={(x) => set('topicId', x.target.value || undefined)}>
               <option value="">Not from the plan</option>
-              {ALL_TOPICS.map((t) => (
+              {ALL_SESSIONS.map((t) => (
                 <option key={t.id} value={t.id}>
                   Week {t.week} · {t.title}
                 </option>

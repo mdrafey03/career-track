@@ -153,6 +153,8 @@ export interface ResumeVersion {
 
 export interface HubDoc {
   version: 1
+  /** Which prep plan the dates and progress belong to. */
+  planVersion?: number
   profile: Profile
   companies: Company[]
   jobs: Job[]

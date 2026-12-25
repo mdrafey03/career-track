@@ -1,6 +1,6 @@
 # Career Track
 
-A private hub for a job switch: a 12-week interview prep plan, a list of Bangalore companies to rate, scored jobs, an applications board, a question bank with STAR stories and mock interviews, and a daily log of office work and learning, with a weekly report.
+A private hub for a job switch: a 9-week interview prep plan (45 minutes each weekday), a list of Bangalore companies to rate, scored jobs, an applications board, a question bank with STAR stories and mock interviews, and a daily log of office work and learning, with a weekly report.
 
 It opens straight to your dashboard. There is no login and no server: everything is saved in the browser on the device you use (IndexedDB) and works offline. Download a backup from **Settings** now and then, and restore it to move to another device.
 
